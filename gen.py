@@ -419,7 +419,7 @@ def about_page():
 
 # ---------------- блог ----------------
 
-from blog import load_posts, render_post, ru_date, game_block  # статьи – posts/*.md, разметка – blog.py
+from blog import load_posts, render_post, ru_date, game_block, RUBRICS  # статьи – posts/*.md, разметка – blog.py
 
 POSTS = load_posts(ROOT)
 
@@ -429,8 +429,12 @@ def blog_page():
     _cur = "blog/"
     crumbs, cld = breadcrumbs([("blog/", "Блог")])
     if POSTS:
-        cards = "".join(f"""<article class="post-card"><p class="post-date">{ru_date(p['date'])}</p><h2><a href="{u('blog/' + p['slug'] + '/')}">{E(p['h1'])}</a></h2><p>{E(p['description'])}</p></article>""" for p in POSTS)
-        listing = f'<section class="blog-list"><div class="wrap"><div class="post-list">{cards}</div></div></section>'
+        used = [r for r in RUBRICS if any(r in p["rubrics"] for p in POSTS)]
+        chips = '<button type="button" class="chip on" data-filter="all" aria-pressed="true">Все статьи</button>' + "".join(
+            f'<button type="button" class="chip" data-filter="{r}" aria-pressed="false">{E(RUBRICS[r])}</button>' for r in used)
+        chips_html = f'<div class="chips blog-chips" role="group" aria-label="Рубрики блога">{chips}</div>' if used else ""
+        cards = "".join(f"""<article class="post-card" data-tags="{' '.join(p['rubrics'])}"><p class="post-date">{ru_date(p['date'])}{''.join(' · ' + E(RUBRICS[r]) for r in p['rubrics'][:1])}</p><h2><a href="{u('blog/' + p['slug'] + '/')}">{E(p['h1'])}</a></h2><p>{E(p['description'])}</p></article>""" for p in POSTS)
+        listing = f'<section class="blog-list"><div class="wrap">{chips_html}<div class="post-list">{cards}</div><p class="empty" hidden>В этой рубрике статей пока нет.</p></div></section>'
     else:
         listing = f"""<section class="blog-empty"><div class="wrap"><div class="empty-card"><h2>Первые статьи готовятся</h2><p>Пока можно почитать <a href="{u('cases/')}">кейсы</a> или подписаться на мои Telegram-каналы <a href="https://t.me/sdelkazasdelkoi">«Сделка за сделкой»</a> и <a href="https://t.me/razborprodaj">«Разборы продаж»</a>.</p></div></div></section>"""
     body = f"""{crumbs}<section class="page-hero"><div class="wrap"><p class="eyebrow">Блог</p><h1>Разборы и статьи о продажах</h1>
@@ -447,7 +451,8 @@ def post_page(p):
     faq, faq_ld = faq_block(p["faq"])
     svc_links = "".join(f'<a href="{u("uslugi/" + k + "/")}">{E(SVC[k]["name"])}</a>' for k in p["services"] if k in SVC)
     text, side_toc = render_post(p["body"], u)
-    body = f"""{crumbs}<article><header class="page-hero post-hero"><div class="wrap"><p class="eyebrow">Статья</p><h1>{E(p['h1'])}</h1>
+    rub = " · ".join(f'<a href="{u("blog/")}?tema={r}">{E(RUBRICS[r])}</a>' for r in p["rubrics"]) or "Статья"
+    body = f"""{crumbs}<article><header class="page-hero post-hero"><div class="wrap"><p class="eyebrow">{rub}</p><h1>{E(p['h1'])}</h1>
 <p class="post-meta"><span>Анастасия Гавриш, эксперт по продажам</span><span>{ru_date(p['date'])}</span><span>{p['minutes']} мин чтения</span></p></div></header>
 <div class="post-sec"><div class="wrap post-layout"><div class="post-body">{text}</div><aside>{side_toc}</aside></div></div></article>
 {faq}

@@ -1,6 +1,6 @@
 """Статьи блога: чтение posts/*.md и разметка текста статьи в html.
 
-Формат файла статьи – шапка «ключ: значение», строка ---, текст.
+Формат файла статьи – шапка «ключ: значение» (rubrics: slug, slug – рубрики из RUBRICS), строка ---, текст.
 В тексте:
   ## Шаг 1. Заголовок        – заголовок шага (номер выводится отдельной меткой)
   ## Заголовок               – обычный заголовок раздела
@@ -22,6 +22,14 @@ import html, os, re
 
 E = html.escape
 SITE = "https://a-gavrish.com"
+# Рубрики блога: slug → название. В шапке статьи – «rubrics: slug1, slug2», порядок здесь = порядок кнопок на странице блога.
+RUBRICS = {
+    "otdel-prodazh": "Отдел продаж",
+    "skripty": "Скрипты и техники",
+    "vozrazheniya": "Возражения",
+    "perepiska": "Переписка",
+    "baza": "Работа с базой",
+}
 MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
 TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя", ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "c", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya"]))
 
@@ -59,6 +67,7 @@ def load_posts(root):
                 text.append(lines[i])
                 i += 1
         meta["services"] = dict(x.strip().split("=", 1) for x in meta.get("services", "").split(";") if "=" in x)
+        meta["rubrics"] = [r.strip() for r in meta.get("rubrics", "").split(",") if r.strip() in RUBRICS]
         meta["body"], meta["faq"] = "\n".join(text), faq
         words = len(re.findall(r"\w+", meta["body"]))
         meta["minutes"] = max(1, round(words / 180))

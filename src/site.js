@@ -40,13 +40,17 @@
     c.addEventListener('click', function () {
       var f = c.getAttribute('data-filter'), shown = 0;
       chips.forEach(function (x) { var on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      document.querySelectorAll('.case-row').forEach(function (r) {
+      document.querySelectorAll('.case-row, .post-card[data-tags]').forEach(function (r) {
         var ok = f === 'all' || (' ' + r.getAttribute('data-tags') + ' ').indexOf(' ' + f + ' ') >= 0;
         r.hidden = !ok; if (ok) shown++;
       });
-      var empty = document.querySelector('.cases-cat .empty'); if (empty) empty.hidden = shown > 0;
+      var empty = document.querySelector('.cases-cat .empty, .blog-list .empty'); if (empty) empty.hidden = shown > 0;
+      if (document.querySelector('.blog-chips') && history.replaceState) history.replaceState(null, '', f === 'all' ? location.pathname : '?tema=' + f);
     });
   });
+  // рубрика блога из адреса /blog/?tema=… – сразу включаем нужную кнопку
+  var tema = (location.search.match(/[?&]tema=([a-z0-9-]+)/) || [])[1];
+  if (tema) { var tc = document.querySelector('.blog-chips .chip[data-filter="' + tema + '"]'); if (tc) tc.click(); }
 
   // ---------- форма заявки ----------
   var form = document.querySelector('form.form');
