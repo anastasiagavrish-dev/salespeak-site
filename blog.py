@@ -6,6 +6,7 @@
   ## Заголовок               – обычный заголовок раздела
   абзацы, списки «1.» и «-», **жирный**, [текст](ссылка)
   > фраза                    – выделенная цитата
+  ### Подзаголовок           – подраздел внутри раздела ##, в содержание не попадает
   [[toc]]                    – содержание статьи по заголовкам
   ::: story Подпись ... :::  – врезка-история из практики
   ::: note Подпись ... :::   – врезка-пояснение
@@ -93,15 +94,19 @@ class Render:
         t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, t)
         return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
 
-    def heading(self, t):
+    def heading(self, t, level=2):
+        """## – раздел (попадает в содержание), ### – подраздел внутри раздела (в содержание не попадает)."""
+        h = f"h{level}"
         m = re.match(r"Шаг (\d+)\.\s*(.*)", t)
         if m:
             hid = "shag-" + m.group(1)
-            self.toc.append((hid, m.group(2)))
-            return f'<h2 id="{hid}" class="p-step"><span class="p-num">Шаг {m.group(1)}</span> {self.inline(m.group(2))}</h2>'
+            if level == 2:
+                self.toc.append((hid, m.group(2)))
+            return f'<{h} id="{hid}" class="p-step"><span class="p-num">Шаг {m.group(1)}</span> {self.inline(m.group(2))}</{h}>'
         hid = slugify(t)
-        self.toc.append((hid, t))
-        return f'<h2 id="{hid}">{self.inline(t)}</h2>'
+        if level == 2:
+            self.toc.append((hid, t))
+        return f'<{h} id="{hid}">{self.inline(t)}</{h}>'
 
     def items(self, lines):
         """Строки списка → пункты (продолжение пункта без маркера приклеивается к нему)."""
@@ -186,6 +191,9 @@ class Render:
             elif line == "[[toc]]":
                 flush()
                 out.append("<!--TOC-->")
+            elif line.startswith("### "):
+                flush()
+                out.append(self.heading(line[4:], 3))
             elif line.startswith("## "):
                 flush()
                 out.append(self.heading(line[3:]))
