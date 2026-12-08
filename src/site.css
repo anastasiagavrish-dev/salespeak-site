@@ -385,23 +385,11 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .post-body>p,.post-body>h2,.post-body>h3,.post-body>ul,.post-body>ol:not(.p-cards),.post-body>aside,.post-body>blockquote,.post-body>.p-key,.post-body>.p-toc{max-width:760px}
 .post-body p{font-size:18px;line-height:1.7}
 .post-body>p{margin:0 0 20px}
-.post-body a{color:var(--accent-tx)}
-.post-body h2{font-size:clamp(24px,2.8vw,34px);line-height:1.2;margin:80px 0 24px;scroll-margin-top:100px}
-.post-body h3{font-size:clamp(20px,2.1vw,25px);line-height:1.25;margin:48px 0 18px;scroll-margin-top:100px}
-.post-body h2+h3{margin-top:28px}
-.p-num{display:block;width:max-content;margin-bottom:14px;padding:6px 14px;border-radius:999px;background:var(--lime);color:var(--ink);font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
-.p-label{font-size:13px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-tx);margin-bottom:12px!important}
-.p-story{background:var(--bg2);border-radius:var(--r);padding:32px 36px;margin:0 0 20px}
-.p-story p+p{margin-top:14px}
-.p-key{background:var(--violet);color:#fff;border-radius:var(--r);padding:28px 32px;margin:0 0 40px}
-.p-key p{font:500 clamp(19px,2vw,23px)/1.45 var(--display)!important}
-.p-note{border-left:4px solid var(--lime);background:#F7F7FD;border-radius:0 var(--r) var(--r) 0;padding:24px 28px;margin:28px 0}
-.p-note p+p{margin-top:12px}
-.p-quote{margin:40px 0;padding-left:28px;border-left:4px solid var(--violet)}
-.p-quote p{font:500 clamp(21px,2.5vw,28px)/1.35 var(--display)!important;color:var(--fg)}
-.p-toc{border:1.5px solid var(--line);border-radius:var(--r);padding:26px 30px;margin:36px 0 0}
-.p-toc ol{display:grid;gap:10px;padding-left:22px;list-style:decimal;font-size:17px}
-.p-toc li::marker{color:var(--accent-tx);font-weight:700}
+.post-body ul:not([class]),.post-body ol:not([class]){margin:0 0 28px;padding-left:26px;display:grid;gap:14px;max-width:760px}
+.post-body ul:not([class]){list-style:disc}
+.post-body ol:not([class]){list-style:decimal}
+.post-body ul:not([class])>li,.post-body ol:not([class])>li{font-size:18px;line-height:1.7;padding-left:4px}
+.post-body ul:not([class])>li::marker,.post-body ol:not([class])>li::marker{color:var(--accent-tx);font-weight:700}
 .p-toc a{text-decoration:none;font-weight:600}
 .p-toc a:hover{text-decoration:underline}
 .p-cards{display:grid;margin:28px 0 12px;max-width:820px;border-bottom:1px solid var(--line)}
