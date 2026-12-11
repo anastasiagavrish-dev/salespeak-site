@@ -13,8 +13,17 @@
       k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a) })
     (window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
     window.ym(+METRIKA, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+    window.ym(+METRIKA, 'getClientID', function (id) { if (id) clientId = String(id); });
   }
-  function goal(name) { if (metrikaLoaded && window.ym) window.ym(+METRIKA, 'reachGoal', name); }
+  // ClientID Метрики – чтобы связать заявку с визитом. Есть только после согласия на cookie.
+  var clientId = '';
+  function getClientId() {
+    if (!metrikaLoaded) return '';
+    if (clientId) return clientId;
+    var m = document.cookie.match(/(?:^|;\s*)_ym_uid=(\d+)/);
+    return m ? m[1] : '';
+  }
+  function goal(name, params) { if (metrikaLoaded && window.ym) window.ym(+METRIKA, 'reachGoal', name, params); }
 
   // ---------- cookie-баннер ----------
   var banner = document.getElementById('cookie');
@@ -116,15 +125,15 @@
     if (kzBox) kzBox.hidden = true;
     btn.disabled = true; var label = btn.textContent; btn.textContent = 'Отправляем…';
     var data = { name: nameI.value.trim(), contact: contactI.value.trim(), pain: $('[name=pain]').value.trim(), country: cn,
-      consent_pd: true, consent_ads: adsI.checked, website: $('[name=website]').value, page: location.pathname };
-    function done() { btn.hidden = true; ok.hidden = false; ok.focus(); goal('lead'); }
+      consent_pd: true, consent_ads: adsI.checked, website: $('[name=website]').value, page: location.pathname, ym_client_id: getClientId() };
+    function done(id) { btn.hidden = true; ok.hidden = false; ok.focus(); goal('lead', id ? { lead_id: id } : undefined); }
     function fail(msg) { btn.disabled = false; btn.textContent = label; formErr.textContent = msg; formErr.hidden = false; }
     if (preview) { setTimeout(done, 700); return; }
     var url = cn === 'kz' && kzApi ? kzApi : '/api/lead';
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (res) {
-        if (res.j && res.j.ok) return done();
+        if (res.j && res.j.ok) return done(res.j.id);
         if (res.j && res.j.errors) {
           if (res.j.errors.name) setErr(nameI, res.j.errors.name);
           if (res.j.errors.contact) setErr(contactI, res.j.errors.contact);

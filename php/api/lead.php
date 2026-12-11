@@ -17,6 +17,8 @@ $name = mb_substr(trim((string)($d['name'] ?? '')), 0, 120);
 $contact = mb_substr(trim((string)($d['contact'] ?? '')), 0, 120);
 $pain = mb_substr(trim((string)($d['pain'] ?? '')), 0, 2000);
 $country = mb_substr(trim((string)($d['country'] ?? '')), 0, 20);
+$ymId = trim((string)($d['ym_client_id'] ?? ''));
+if (!preg_match('/^\d{5,30}$/', $ymId)) $ymId = '';
 $errors = [];
 if ($name === '') $errors['name'] = 'Напишите, как к вам обращаться';
 $digits = preg_replace('/\D/', '', $contact);
@@ -31,9 +33,9 @@ try {
     $st->execute([$ip, gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
     if ((int)$st->fetchColumn() >= 5) out(429, ['ok' => false, 'error' => 'Слишком много заявок с вашего адреса. Напишите в Telegram или WhatsApp.']);
     $t = now();
-    $pdo->prepare("INSERT INTO leads(created_at,updated_at,name,contact,pain,country,consent_pd,consent_ads,consent_version,ip,user_agent,page) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+    $pdo->prepare("INSERT INTO leads(created_at,updated_at,name,contact,pain,country,consent_pd,consent_ads,consent_version,ip,user_agent,page,ym_client_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
         ->execute([$t, $t, $name, $contact, $pain, $country, 1, (($d['consent_ads'] ?? null) === true) ? 1 : 0, CONSENT_VERSION, $ip,
-                   mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300), mb_substr((string)($d['page'] ?? ''), 0, 300)]);
+                   mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300), mb_substr((string)($d['page'] ?? ''), 0, 300), $ymId]);
     $id = (int)$pdo->lastInsertId();
 } catch (Throwable $ex) {
     error_log('salespeak lead: ' . $ex->getMessage());

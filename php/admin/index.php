@@ -107,7 +107,7 @@ if ($action === 'csv') {
     header('Content-Disposition: attachment; filename="zayavki-' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    $cols = ['id', 'created_at', 'name', 'contact', 'pain', 'country', 'status', 'consent_ads', 'consent_version', 'ip', 'page'];
+    $cols = ['id', 'created_at', 'name', 'contact', 'pain', 'country', 'status', 'consent_ads', 'consent_version', 'ip', 'page', 'ym_client_id'];
     fputcsv($out, $cols, ';');
     foreach ($pdo->query("SELECT * FROM leads ORDER BY id DESC") as $r) fputcsv($out, array_map(fn($c) => $r[$c], $cols), ';');
     exit;
@@ -156,7 +156,7 @@ foreach ($rows as $r) {
     $t = date('d.m.Y H:i', strtotime($r['created_at']) + 5 * 3600) . ' (Алматы)';
     $items .= '<article class="lead"><div class="lead-top"><b>' . e($r['name']) . '</b><span>' . e($r['contact']) . '</span><span class="pill ' . e($r['status']) . '">' . e(STATUSES[$r['status']] ?? $r['status']) . '</span></div>'
         . ($r['pain'] ? '<p class="pain">' . e($r['pain']) . '</p>' : '')
-        . '<p class="meta">№' . (int)$r['id'] . ' · ' . $t . ' · страна: ' . e($r['country'] ?: 'по номеру') . ' · рассылка: ' . ($r['consent_ads'] ? 'да' : 'нет') . ' · согласие ' . e($r['consent_version']) . ' · IP ' . e($r['ip']) . '</p>'
+        . '<p class="meta">№' . (int)$r['id'] . ' · ' . $t . ' · страна: ' . e($r['country'] ?: 'по номеру') . ' · рассылка: ' . ($r['consent_ads'] ? 'да' : 'нет') . ' · согласие ' . e($r['consent_version']) . ' · IP ' . e($r['ip']) . ($r['page'] ? ' · страница ' . e($r['page']) : '') . ' · ClientID ' . e($r['ym_client_id'] ?: 'нет') . '</p>'
         . '<div class="acts">' . $btns . '<details class="del"><summary>Удалить</summary><form method="post" action="/admin/?a=delete"><input type="hidden" name="csrf" value="' . e($csrf) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><input type="hidden" name="back" value="' . $back . '"><button class="btn danger" type="submit">Удалить заявку №' . (int)$r['id'] . ' навсегда</button></form></details></div></article>';
 }
 if ($items === '') $items = '<div class="empty">Заявок пока нет. Как только кто-то заполнит форму на сайте, она появится здесь.</div>';

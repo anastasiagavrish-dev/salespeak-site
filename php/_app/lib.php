@@ -35,6 +35,8 @@ function db(): PDO {
         consent_pd INTEGER NOT NULL, consent_ads INTEGER NOT NULL, consent_version TEXT NOT NULL,
         ip TEXT, user_agent TEXT, page TEXT, status TEXT NOT NULL DEFAULT 'new')");
     $pdo->exec("CREATE INDEX IF NOT EXISTS ix_leads_ip_time ON leads(ip, created_at)");
+    $cols = array_column($pdo->query("PRAGMA table_info(leads)")->fetchAll(), 'name');
+    if (!in_array('ym_client_id', $cols, true)) $pdo->exec("ALTER TABLE leads ADD COLUMN ym_client_id TEXT");
     // удаление заявок старше срока хранения, не чаще раза в сутки
     $s = settings();
     if (($s['purged'] ?? '') !== gmdate('Y-m-d')) {

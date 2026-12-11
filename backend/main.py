@@ -47,6 +47,9 @@ def init_db():
             consent_version TEXT NOT NULL, ip TEXT, user_agent TEXT, page TEXT,
             status TEXT NOT NULL DEFAULT 'new')""")
         con.execute("CREATE INDEX IF NOT EXISTS ix_leads_ip_time ON leads(ip, created_at)")
+        cols = {r[1] for r in con.execute("PRAGMA table_info(leads)")}
+        if "ym_client_id" not in cols:
+            con.execute("ALTER TABLE leads ADD COLUMN ym_client_id TEXT")
 
 
 def now():
@@ -113,6 +116,8 @@ async def lead(req: Request):
     contact = (d.get("contact") or "").strip()[:120]
     pain = (d.get("pain") or "").strip()[:2000]
     country = (d.get("country") or "").strip()[:20]
+    ym_client_id = str(d.get("ym_client_id") or "").strip()
+    ym_client_id = ym_client_id if re.fullmatch(r"\d{5,30}", ym_client_id) else ""
     errors = {}
     if not name:
         errors["name"] = "Напишите, как к вам обращаться"
@@ -131,10 +136,10 @@ async def lead(req: Request):
             return JSONResponse({"ok": False, "error": "Слишком много заявок с вашего адреса. Напишите в Telegram или WhatsApp."}, 429)
         t = now()
         cur = con.execute(
-            "INSERT INTO leads(created_at,updated_at,name,contact,pain,country,consent_pd,consent_ads,consent_version,ip,user_agent,page)"
-            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO leads(created_at,updated_at,name,contact,pain,country,consent_pd,consent_ads,consent_version,ip,user_agent,page,ym_client_id)"
+            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (t, t, name, contact, pain, country, 1, 1 if d.get("consent_ads") is True else 0, CONSENT_VERSION, ip,
-             (req.headers.get("user-agent") or "")[:300], (d.get("page") or "")[:300]))
+             (req.headers.get("user-agent") or "")[:300], (d.get("page") or "")[:300], ym_client_id))
         lead_id = cur.lastrowid
     threading.Thread(target=notify, args=(lead_id,), daemon=True).start()
     return {"ok": True, "id": lead_id}
@@ -273,7 +278,7 @@ def admin(req: Request, status: str = "all", p: int = 1):
         items.append(f"""<article class="lead"><div class="lead-top"><b>{e['name']}</b><span>{e['contact']}</span>
 <span class="pill {e['status']}">{STATUSES.get(r['status'], r['status'])}</span></div>
 {f'<p class="pain">{e["pain"]}</p>' if r['pain'] else ''}
-<p class="meta">№{r['id']} · {fmt_time(r['created_at'])} · страна: {e['country'] or 'по номеру'} · рассылка: {'да' if r['consent_ads'] else 'нет'} · согласие {e['consent_version']} · IP {e['ip']}</p>
+<p class="meta">№{r['id']} · {fmt_time(r['created_at'])} · страна: {e['country'] or 'по номеру'} · рассылка: {'да' if r['consent_ads'] else 'нет'} · согласие {e['consent_version']} · IP {e['ip']}{f" · страница {e['page']}" if r['page'] else ''} · ClientID {e['ym_client_id'] or 'нет'}</p>
 <div class="acts">{btns}<details class="del"><summary>Удалить</summary>
 <form method="post" action="/admin/lead/{r['id']}/delete"><input type="hidden" name="csrf" value="{tok}"><button class="btn danger" type="submit">Удалить заявку №{r['id']} навсегда</button></form></details></div></article>""")
     lst = "".join(items) or '<div class="empty">Заявок пока нет. Как только кто-то заполнит форму на сайте, она появится здесь, а в Telegram придет уведомление.</div>'
@@ -317,7 +322,7 @@ def export(req: Request):
         return RedirectResponse("/admin", 303)
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
-    cols = ["id", "created_at", "name", "contact", "pain", "country", "status", "consent_ads", "consent_version", "ip", "page"]
+    cols = ["id", "created_at", "name", "contact", "pain", "country", "status", "consent_ads", "consent_version", "ip", "page", "ym_client_id"]
     w.writerow(cols)
     with db() as con:
         for r in con.execute("SELECT * FROM leads ORDER BY id DESC"):
