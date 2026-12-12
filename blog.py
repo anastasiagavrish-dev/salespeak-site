@@ -16,6 +16,7 @@
   ::: tools ... :::          – инструменты «- **[Название](ссылка)** – текст» карточками
   ::: cta Заголовок ... :::  – фиолетовый блок с кнопкой на форму
   ::: game :::               – блок игры-тренажера «Касса тает» со ссылкой
+  ![подпись](cases/x/1.webp) – картинка из assets/img; несколько строк подряд – картинки в ряд, подпись берется у первой
   ?? Вопрос + строки ответа  – частые вопросы (в конце файла)
 """
 import html, os, re
@@ -88,8 +89,9 @@ def game_block(tag="aside"):
 class Render:
     """Текст статьи → html. u – функция генератора сайта для внутренних ссылок."""
 
-    def __init__(self, u):
+    def __init__(self, u, img=None):
         self.u = u
+        self.img = img or (lambda p: "/assets/img/" + p)
         self.toc = []
 
     def inline(self, t):
@@ -170,6 +172,13 @@ class Render:
             return f'<section class="p-cta"><h2 id="{hid}">{E(label)}</h2>{inner}<a class="btn" href="#offer">Хочу разбор переписок</a></section>'
         return inner
 
+    def figure(self, imgs):
+        """Картинки подряд → одна фигура; картинка кликабельна и открывается в полном размере."""
+        cells = "".join(f'<a href="{self.img(p)}" target="_blank" rel="noopener"><img src="{self.img(p)}" alt="{E(alt)}" loading="lazy" decoding="async"></a>' for alt, p in imgs)
+        cap = imgs[0][0]
+        return (f'<figure class="p-fig"><div class="p-fig-row" style="--n:{min(len(imgs), 3)}">{cells}</div>'
+                + (f"<figcaption>{self.inline(cap)}</figcaption>" if cap else "") + "</figure>")
+
     def render(self, lines):
         out, buf, lst = [], [], None
 
@@ -186,7 +195,19 @@ class Render:
         while i < len(lines):
             line = lines[i].rstrip()
             m_blk = re.match(r"^:::\s*(\w+)\s*(.*)$", line)
+            m_img = re.match(r"^!\[(.*?)\]\((\S+)\)$", line)
             mo, mu = re.match(r"^\d+\.\s+(.*)", line), re.match(r"^-\s+(.*)", line)
+            if m_img:
+                flush()
+                imgs = []
+                while i < len(lines):
+                    mi = re.match(r"^!\[(.*?)\]\((\S+)\)$", lines[i].rstrip())
+                    if not mi:
+                        break
+                    imgs.append((mi.group(1), mi.group(2)))
+                    i += 1
+                out.append(self.figure(imgs))
+                continue
             if m_blk:
                 flush()
                 kind, label, inner = m_blk.group(1), m_blk.group(2).strip(), []
@@ -229,9 +250,9 @@ def toc_html(toc, cls):
     return f'<nav class="{cls}" aria-label="Содержание"><p class="p-label">Содержание</p><ol>{items}</ol></nav>'
 
 
-def render_post(body, u):
+def render_post(body, u, img=None):
     """Текст статьи → (html, содержание для боковой колонки). Содержание в тексте видно только на узких экранах."""
-    r = Render(u)
+    r = Render(u, img)
     h = r.render(body.splitlines())
     return h.replace("<!--TOC-->", toc_html(r.toc, "p-toc")), toc_html(r.toc, "p-toc-side")
 
