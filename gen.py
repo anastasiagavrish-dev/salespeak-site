@@ -371,6 +371,7 @@ def case_page(c):
     path = f"cases/{c['slug']}/"
     _cur = path
     f = CASE_FULL[c["slug"]]
+    if "body" in f: from case_story import case_story_page; return case_story_page(c, f, path, globals())
     crumbs, cld = breadcrumbs([("cases/", "Кейсы"), (path, c["title"])])
     tiles = "".join(f'<li><b>{E(x)}</b><span>{E(y)}</span></li>' for x, y in f["tiles"])
     sit = "".join(f"<p>{E(p)}</p>" for p in f["situation"])
