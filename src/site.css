@@ -479,3 +479,5 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .p-fig figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--muted)}
 .post-body .anon{margin-top:40px;font-size:14px;color:var(--muted)}
 @media (max-width:640px){.case-facts>div{grid-template-columns:minmax(0,1fr)}.p-fig-row{grid-template-columns:minmax(0,1fr)}}
+/* заголовок «Содержание» отделен от списка */
+.p-toc .p-label,.p-toc-side .p-label{display:block;margin:0 0 18px}

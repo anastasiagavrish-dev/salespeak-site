@@ -245,8 +245,12 @@ class Render:
         return "\n".join(out)
 
 
+NUM_PREFIX = re.compile(r"^\d+\.\s+")
+
+
 def toc_html(toc, cls):
-    items = "".join(f'<li><a href="#{i}">{E(t)}</a></li>' for i, t in toc)
+    # номер раздела из заголовка («1. Аудит») в содержании не повторяем – список и так нумерованный
+    items = "".join(f'<li><a href="#{i}">{E(NUM_PREFIX.sub("", t))}</a></li>' for i, t in toc)
     return f'<nav class="{cls}" aria-label="Содержание"><p class="p-label">Содержание</p><ol>{items}</ol></nav>'
 
 
