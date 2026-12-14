@@ -86,6 +86,53 @@ def game_block(tag="aside"):
 <a class="btn" href="{GAME_BOT}" data-game>Играть в Telegram</a><a class="p-game-alt" href="{GAME_WEB}" data-game>Нет Telegram? Играть в браузере</a></{tag}>"""
 
 
+SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+
+
+def img_size(rel):
+    """Ширина и высота картинки из src/ (webp, png, jpg) без сторонних библиотек; None, если не вышло."""
+    try:
+        with open(os.path.join(SRC_DIR, rel), "rb") as f:
+            b = f.read(64 * 1024)
+    except OSError:
+        return None
+    try:
+        if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+            kind = b[12:16]
+            if kind == b"VP8X":
+                return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+            if kind == b"VP8 ":
+                return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+            if kind == b"VP8L":
+                v = int.from_bytes(b[21:25], "little")
+                return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+        if b[:8] == b"\x89PNG\r\n\x1a\n":
+            return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+        if b[:2] == b"\xff\xd8":
+            i = 2
+            while i < len(b) - 9:
+                if b[i] != 0xFF:
+                    i += 1
+                    continue
+                m = b[i + 1]
+                if m in (0xC0, 0xC1, 0xC2):
+                    return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+                i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+    except Exception:
+        return None
+    return None
+
+
+def img_tag(src, alt, rel):
+    """Скриншоты сняты на ретина-экране, поэтому показываем их не шире половины их пикселей – мелкая картинка не раздувается."""
+    size = img_size(rel)
+    if not size:
+        return f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async">'
+    w, h = size
+    return (f'<img src="{src}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async" '
+            f'style="max-width:min(100%,{max(w // 2, 280)}px)">')
+
+
 class Render:
     """Текст статьи → html. u – функция генератора сайта для внутренних ссылок."""
 
@@ -174,7 +221,7 @@ class Render:
 
     def figure(self, imgs):
         """Картинки подряд → одна фигура; картинка кликабельна и открывается в полном размере."""
-        cells = "".join(f'<a href="{self.img(p)}" target="_blank" rel="noopener"><img src="{self.img(p)}" alt="{E(alt)}" loading="lazy" decoding="async"></a>' for alt, p in imgs)
+        cells = "".join(f'<a href="{self.img(p)}" target="_blank" rel="noopener">{img_tag(self.img(p), E(alt), p)}</a>' for alt, p in imgs)
         cap = imgs[0][0]
         return (f'<figure class="p-fig"><div class="p-fig-row" style="--n:{min(len(imgs), 3)}">{cells}</div>'
                 + (f"<figcaption>{self.inline(cap)}</figcaption>" if cap else "") + "</figure>")
