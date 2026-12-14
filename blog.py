@@ -130,7 +130,7 @@ def img_tag(src, alt, rel):
         return f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async">'
     w, h = size
     return (f'<img src="{src}" alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async" '
-            f'style="max-width:min(100%,{max(w // 2, 280)}px)">')
+            f'style="width:{min(w, max(w // 2, 280))}px;max-width:100%">')
 
 
 class Render:
