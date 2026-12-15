@@ -33,16 +33,28 @@ def case_story_page(c, f, path, g):
     facts = "".join(f"<div><dt>{E(k)}</dt><dd>{g['rich'](v)}</dd></div>" for k, v in f["facts"])
     text, side_toc = render_post(f["body"], u, lambda p: a("img/" + p))
     svc_links = "".join(f'<a href="{u("uslugi/" + t + "/")}">{E(SVC[t]["name"])}</a>' for t in c["tags"])
+    cta = f.get("cta")
+    if cta:
+        recog = f'<section class="recog"><div class="wrap recog-in"><h2>{E(cta["title"])}</h2><p>{E(cta["text"])}</p><a class="btn" href="#offer">{E(cta["button"])}</a></div></section>'
+        facts_html = "".join(f"<li><b>{E(k)}</b> {E(v)}</li>" for k, v in cta["offer_facts"])
+        offer = f"""<section class="offer" id="offer"><div class="wrap offer-in">
+<div class="offer-text"><p class="label">{E(cta["offer_label"])}</p><h2>{E(cta["offer_title"])}</h2>
+<ul class="offer-facts">{facts_html}</ul>
+<p class="offer-msgr">Удобнее в мессенджере? Пишите в <a href="{g['TG']}">Telegram</a> или <a href="{g['WA']}">WhatsApp</a>.</p></div>
+{g['lead_form']()}</div></section>"""
+    else:
+        recog = '<section class="recog"><div class="wrap recog-in"><h2>Узнали свою ситуацию?</h2><p>Пришлите 4–6 переписок вашего отдела продаж – покажу, где теряются сделки.</p><a class="btn" href="#offer">Хочу разбор переписок</a></div></section>'
+        offer = g['offer_block']()
     similar = pick_similar(c, CASES)
     sim = "".join(g["case_card"](x) for x in similar)
     body = f"""{crumbs}<article><header class="page-hero case-hero"><div class="wrap"><p class="eyebrow">Кейс · {E(c['niche'])}</p><h1>{E(f['h1'])}</h1><p class="lead">{E(f['sub'])}</p>
 <ul class="tiles">{tiles}</ul></div></header>
 <div class="post-sec"><div class="wrap post-layout"><div class="post-body"><dl class="case-facts">{facts}</dl>{text}
 <p class="anon">Имена и название компании не указаны по причине конфиденциальности.</p></div><aside>{side_toc}</aside></div></div></article>
-<section class="recog"><div class="wrap recog-in"><h2>Узнали свою ситуацию?</h2><p>Пришлите 4–6 переписок вашего отдела продаж – покажу, где теряются сделки.</p><a class="btn" href="#offer">Хочу разбор переписок</a></div></section>
+{recog}
 <section class="also"><div class="wrap"><p class="label">Услуги из этого кейса</p><nav class="chips">{svc_links}</nav></div></section>
 <section class="cases"><div class="wrap"><div class="sec-head"><p class="label">Еще кейсы</p><h2>Похожие истории</h2></div><div class="case-grid case-grid-2">{sim}</div></div></section>
-{g['offer_block']()}"""
+{offer}"""
     ld = [cld, {"@context": "https://schema.org", "@type": "Article", "headline": f["h1"], "description": f["sub"],
                 "author": {"@type": "Person", "@id": SITE + "/#person"}, "inLanguage": "ru", "mainEntityOfPage": SITE + "/" + path}]
     g["layout"](path, f["h1"], f["sub"][:160], body, ld)
