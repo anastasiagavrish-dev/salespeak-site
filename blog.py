@@ -214,9 +214,11 @@ class Render:
         if kind == "key":
             return f'<div class="p-key">{inner}</div>'
         if kind == "cta":
+            # «::: cta Заголовок | Текст кнопки» – кнопка под тему статьи, по умолчанию разбор переписок
+            label, _, button = label.partition(" | ")
             hid = slugify(label)
             self.toc.append((hid, label))
-            return f'<section class="p-cta"><h2 id="{hid}">{E(label)}</h2>{inner}<a class="btn" href="#offer">Хочу разбор переписок</a></section>'
+            return f'<section class="p-cta"><h2 id="{hid}">{E(label)}</h2>{inner}<a class="btn" href="#offer">{E(button or "Хочу разбор переписок")}</a></section>'
         return inner
 
     def figure(self, imgs):
@@ -317,3 +319,24 @@ if __name__ == "__main__":
         print(p["slug"], p["minutes"], "мин;", toc.count("<li>"), "разделов;", h.count("<aside"), "врезок;", len(p["faq"]), "вопросов")
         if len(sys.argv) > 2:
             open(sys.argv[2], "w").write(h)
+
+
+# Нижний блок статьи. По умолчанию – бесплатный разбор переписок (offer_block из gen.py).
+# «offer: konsultaciya» в шапке статьи – бесплатная консультация по проекту, как в кейсе тендера.
+KONSULTACIYA = dict(label="Бесплатно", title="Консультация по вашему отделу продаж", button="Обсудить проект",
+                    facts=[("Вы рассказываете", "о задаче и о том, как продаете сейчас"),
+                           ("Вы получаете", "взгляд со стороны и план, с чего начать"),
+                           ("Формат", "созвон в Zoom до часа")])
+
+
+def post_offer(p, g):
+    if p.get("offer") != "konsultaciya":
+        return g["offer_block"]()
+    o = KONSULTACIYA
+    facts = "".join(f"<li><b>{E(k)}</b> {E(v)}</li>" for k, v in o["facts"])
+    form = g["lead_form"]().replace(">Хочу разбор переписок<", f">{E(o['button'])}<")
+    return f"""<section class="offer" id="offer"><div class="wrap offer-in">
+<div class="offer-text"><p class="label">{E(o["label"])}</p><h2>{E(o["title"])}</h2>
+<ul class="offer-facts">{facts}</ul>
+<p class="offer-msgr">Удобнее в мессенджере? Пишите в <a href="{g['TG']}">Telegram</a> или <a href="{g['WA']}">WhatsApp</a>.</p></div>
+{form}</div></section>"""

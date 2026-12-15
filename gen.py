@@ -452,13 +452,14 @@ def post_page(p):
     faq, faq_ld = faq_block(p["faq"])
     svc_links = "".join(f'<a href="{u("uslugi/" + k + "/")}">{E(SVC[k]["name"])}</a>' for k in p["services"] if k in SVC)
     text, side_toc = render_post(p["body"], u)
+    from blog import post_offer  # нижний блок под тему статьи: разбор переписок или консультация (offer: в шапке статьи)
     rub = " · ".join(f'<a href="{u("blog/")}?tema={r}">{E(RUBRICS[r])}</a>' for r in p["rubrics"]) or "Статья"
     body = f"""{crumbs}<article><header class="page-hero post-hero"><div class="wrap"><p class="eyebrow">{rub}</p><h1>{E(p['h1'])}</h1>
 <p class="post-meta"><span>Анастасия Гавриш, эксперт по продажам</span><span>{ru_date(p['date'])}</span><span>{p['minutes']} мин чтения</span></p></div></header>
 <div class="post-sec"><div class="wrap post-layout"><div class="post-body">{text}</div><aside>{side_toc}</aside></div></div></article>
 {faq}
 <section class="also"><div class="wrap"><p class="label">Услуги по теме</p><nav class="chips" aria-label="Услуги по теме">{svc_links}</nav></div></section>
-{offer_block()}"""
+{post_offer(p, globals())}"""
     ld = [cld, {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["h1"], "description": p["description"],
                 "datePublished": p["date"], "dateModified": p.get("updated", p["date"]), "inLanguage": "ru",
                 "author": {"@type": "Person", "@id": SITE + "/#person", "name": "Анастасия Гавриш", "url": SITE + "/about/"},

@@ -41,7 +41,7 @@ def case_story_page(c, f, path, g):
 <div class="offer-text"><p class="label">{E(cta["offer_label"])}</p><h2>{E(cta["offer_title"])}</h2>
 <ul class="offer-facts">{facts_html}</ul>
 <p class="offer-msgr">Удобнее в мессенджере? Пишите в <a href="{g['TG']}">Telegram</a> или <a href="{g['WA']}">WhatsApp</a>.</p></div>
-{g['lead_form']()}</div></section>"""
+{g['lead_form']().replace('>Хочу разбор переписок<', '>' + E(cta['button']) + '<')}</div></section>"""
     else:
         recog = '<section class="recog"><div class="wrap recog-in"><h2>Узнали свою ситуацию?</h2><p>Пришлите 4–6 переписок вашего отдела продаж – покажу, где теряются сделки.</p><a class="btn" href="#offer">Хочу разбор переписок</a></div></section>'
         offer = g['offer_block']()
