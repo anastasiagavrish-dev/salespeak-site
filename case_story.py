@@ -33,7 +33,7 @@ def case_story_page(c, f, path, g):
     facts = "".join(f"<div><dt>{E(k)}</dt><dd>{g['rich'](v)}</dd></div>" for k, v in f["facts"])
     text, side_toc = render_post(f["body"], u, lambda p: a("img/" + p))
     svc_links = "".join(f'<a href="{u("uslugi/" + t + "/")}">{E(SVC[t]["name"])}</a>' for t in c["tags"])
-    similar = [x for x in CASES if x["slug"] != c["slug"] and set(x["tags"]) & set(c["tags"])][:2] or [x for x in CASES if x["slug"] != c["slug"]][:2]
+    similar = pick_similar(c, CASES)
     sim = "".join(g["case_card"](x) for x in similar)
     body = f"""{crumbs}<article><header class="page-hero case-hero"><div class="wrap"><p class="eyebrow">Кейс · {E(c['niche'])}</p><h1>{E(f['h1'])}</h1><p class="lead">{E(f['sub'])}</p>
 <ul class="tiles">{tiles}</ul></div></header>
@@ -46,3 +46,19 @@ def case_story_page(c, f, path, g):
     ld = [cld, {"@context": "https://schema.org", "@type": "Article", "headline": f["h1"], "description": f["sub"],
                 "author": {"@type": "Person", "@id": SITE + "/#person"}, "inLanguage": "ru", "mainEntityOfPage": SITE + "/" + path}]
     g["layout"](path, f["h1"], f["sub"][:160], body, ld)
+
+
+def pick_similar(c, cases, n=2):
+    """Два кейса для блока «Еще кейсы»: сначала подробные с общими услугами, потом следующие по списку после текущего – так у разных кейсов разные соседи."""
+    full = [x for x in cases if x.get("full")]
+    i = next((k for k, x in enumerate(full) if x["slug"] == c["slug"]), -1)
+    ring = full[i + 1:] + full[:max(i, 0)] if i >= 0 else full
+    ring = [x for x in ring if x["slug"] != c["slug"]]
+    tagged = [x for x in ring if set(x["tags"]) & set(c["tags"])]
+    out = tagged[:n]
+    for x in ring:
+        if len(out) >= n:
+            break
+        if x not in out:
+            out.append(x)
+    return out
