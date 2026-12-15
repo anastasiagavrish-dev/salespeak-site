@@ -159,7 +159,7 @@ class Render:
         if m:
             hid = "shag-" + m.group(1)
             if level == 2:
-                self.toc.append((hid, m.group(2)))
+                self.toc.append((hid, f"Шаг {m.group(1)}. {m.group(2)}"))
             return f'<{h} id="{hid}" class="p-step"><span class="p-num">Шаг {m.group(1)}</span> {self.inline(m.group(2))}</{h}>'
         hid = slugify(t)
         if level == 2:
@@ -296,9 +296,10 @@ NUM_PREFIX = re.compile(r"^\d+\.\s+")
 
 
 def toc_html(toc, cls):
-    # номер раздела из заголовка («1. Аудит») в содержании не повторяем – список и так нумерованный
+    # содержание без сквозной нумерации, чтобы цифры не спорили с номерами шагов в тексте;
+    # шаги подписаны в содержании так же, как в заголовке («Шаг 1. …»)
     items = "".join(f'<li><a href="#{i}">{E(NUM_PREFIX.sub("", t))}</a></li>' for i, t in toc)
-    return f'<nav class="{cls}" aria-label="Содержание"><p class="p-label">Содержание</p><ol>{items}</ol></nav>'
+    return f'<nav class="{cls}" aria-label="Содержание"><p class="p-label">Содержание</p><ul>{items}</ul></nav>'
 
 
 def render_post(body, u, img=None):

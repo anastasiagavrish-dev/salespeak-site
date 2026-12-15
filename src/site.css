@@ -378,7 +378,7 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .post-layout .p-toc{display:none}
 .post-layout>aside{align-self:stretch}
 .p-toc-side{display:block;position:sticky;top:110px;padding:24px 0 0;border-top:3px solid var(--lime)}
-.p-toc-side ol{display:grid;gap:12px;padding-left:20px;list-style:decimal;font-size:15px;line-height:1.4}
+.p-toc-side ul{display:grid;gap:12px;padding-left:20px;list-style:disc;font-size:15px;line-height:1.4}
 .p-toc-side li::marker{color:var(--accent-tx);font-weight:700}
 .p-toc-side a{color:var(--fg);text-decoration:none}
 .p-toc-side a:hover,.p-toc-side a.on{color:var(--accent-tx)}}
@@ -400,7 +400,7 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .p-quote{margin:40px 0;padding-left:28px;border-left:4px solid var(--violet)}
 .p-quote p{font:500 clamp(21px,2.5vw,28px)/1.35 var(--display)!important;color:var(--fg)}
 .p-toc{border:1.5px solid var(--line);border-radius:var(--r);padding:26px 30px;margin:36px 0 0}
-.p-toc ol{display:grid;gap:10px;padding-left:22px;list-style:decimal;font-size:17px}
+.p-toc ul{display:grid;gap:10px;padding-left:22px;list-style:disc;font-size:17px}
 .p-toc li::marker{color:var(--accent-tx);font-weight:700}
 .post-body h2:first-child{margin-top:0}
 .post-body ul:not([class]),.post-body ol:not([class]){margin:0 0 28px;padding-left:26px;display:grid;gap:14px;max-width:760px}
