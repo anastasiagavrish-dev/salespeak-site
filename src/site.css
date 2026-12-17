@@ -504,3 +504,18 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 @media (max-width:640px){.case-facts>div{grid-template-columns:minmax(0,1fr)}.p-fig-row{grid-template-columns:minmax(0,1fr)}}
 /* заголовок «Содержание» отделен от списка */
 .p-toc .p-label,.p-toc-side .p-label{display:block;margin:0 0 16px!important}
+
+/* мобильное меню */
+.burger{display:none}
+@media (max-width:860px){
+  .top-in{position:relative}
+  .burger{display:inline-grid;align-content:center;gap:5px;width:44px;height:44px;flex:none;padding:0 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+  .burger span{display:block;height:2px;border-radius:2px;background:var(--fg);transition:transform .2s,opacity .2s}
+  .menu-open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-open .burger span:nth-child(2){opacity:0}
+  .menu-open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .top.menu-open .nav{display:flex;flex-direction:column;gap:0;position:absolute;z-index:5;left:0;right:0;top:100%;margin:0;padding:4px max(20px,env(safe-area-inset-left,0px)) 12px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(23,21,43,.08);font-size:17px}
+  .top.menu-open .nav a{padding:14px 0;border-top:1px solid var(--line)}
+  .top.menu-open .nav a:first-child{border-top:0}
+}
+@media (max-width:380px){.top .btn-sm{padding-inline:14px}}

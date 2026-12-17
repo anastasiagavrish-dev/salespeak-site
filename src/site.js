@@ -145,3 +145,28 @@
       .catch(function () { fail('Нет связи с сервером. Проверьте интернет и попробуйте еще раз или напишите в Telegram @gavrish_anastasiya.'); });
   });
 })();
+
+// ---------- Меню на мобильных: кнопка-бургер раскрывает разделы сайта ----------
+(function () {
+  var top = document.querySelector('.top-in');
+  var nav = top && top.querySelector('.nav');
+  if (!nav) return;
+  var hdr = top.closest('.top');
+  nav.id = 'site-nav';
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'burger';
+  b.setAttribute('aria-controls', 'site-nav');
+  b.innerHTML = '<span></span><span></span><span></span>';
+  top.appendChild(b);
+  function set(open) {
+    hdr.classList.toggle('menu-open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
+  }
+  set(false);
+  b.addEventListener('click', function () { set(!hdr.classList.contains('menu-open')); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  document.addEventListener('click', function (e) { if (!hdr.contains(e.target)) set(false); });
+})();
