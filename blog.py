@@ -246,6 +246,19 @@ class Render:
             m_blk = re.match(r"^:::\s*(\w+)\s*(.*)$", line)
             m_img = re.match(r"^!\[(.*?)\]\((\S+)\)$", line)
             mo, mu = re.match(r"^\d+\.\s+(.*)", line), re.match(r"^-\s+(.*)", line)
+            if line.startswith("|") and line.endswith("|"):
+                flush()
+                rows = []
+                while i < len(lines) and lines[i].strip().startswith("|"):
+                    cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                    if not all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+                        rows.append(cells)
+                    i += 1
+                head, body = rows[0], rows[1:]
+                th = "".join(f"<th>{self.inline(c)}</th>" for c in head)
+                trs = "".join("<tr>" + "".join(f"<td>{self.inline(c)}</td>" for c in r) + "</tr>" for r in body)
+                out.append(f'<div class="p-table"><table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>')
+                continue
             if m_img:
                 flush()
                 imgs = []

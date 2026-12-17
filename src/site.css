@@ -397,6 +397,11 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .p-key p{font:500 clamp(19px,2vw,23px)/1.45 var(--display)!important}
 .p-note{border-left:4px solid var(--lime);background:#F7F7FD;border-radius:0 var(--r) var(--r) 0;padding:24px 28px;margin:28px 0}
 .p-note p+p{margin-top:12px}
+.p-table{max-width:760px;margin:32px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.p-table table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.p-table th,.p-table td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.p-table th{font-weight:600;background:var(--bg2);color:var(--fg)}
+.p-table td:nth-child(n+3){white-space:nowrap}
 .p-quote{margin:40px 0;padding-left:28px;border-left:4px solid var(--violet)}
 .p-quote p{font:500 clamp(21px,2.5vw,28px)/1.35 var(--display)!important;color:var(--fg)}
 .p-toc{border:1.5px solid var(--line);border-radius:var(--r);padding:26px 30px;margin:36px 0 0}
