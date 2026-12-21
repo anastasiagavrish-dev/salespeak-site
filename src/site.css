@@ -404,6 +404,11 @@ h1,h2,h3{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .p-table td:nth-child(n+3){white-space:nowrap}
 .p-quote{margin:40px 0;padding-left:28px;border-left:4px solid var(--violet)}
 .p-quote p{font:500 clamp(21px,2.5vw,28px)/1.35 var(--display)!important;color:var(--fg)}
+.p-review{margin:32px 0;padding:24px 28px;background:#F7F7FD;border-left:4px solid var(--violet);border-radius:0 var(--r) var(--r) 0;max-width:760px}
+.p-review blockquote{margin:0}
+.p-review blockquote p{font-size:17px;line-height:1.7;font-style:italic;color:var(--fg)}
+.p-review blockquote p+p{margin-top:12px}
+.p-review figcaption{margin-top:14px;font-size:14px;font-weight:600;color:var(--muted,#6B6880)}
 .p-toc{border:1.5px solid var(--line);border-radius:var(--r);padding:26px 30px;margin:36px 0 0}
 .p-toc ul{display:grid;gap:10px;padding-left:22px;list-style:disc;font-size:17px}
 .p-toc li::marker{color:var(--accent-tx);font-weight:700}

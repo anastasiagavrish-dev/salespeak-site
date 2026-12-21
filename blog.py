@@ -16,6 +16,7 @@
   ::: tools ... :::          – инструменты «- **[Название](ссылка)** – текст» карточками
   ::: cta Заголовок ... :::  – фиолетовый блок с кнопкой на форму
   ::: game :::               – блок игры-тренажера «Касса тает» со ссылкой
+  ::: review Подпись ... :::  – отзыв клиента обычным шрифтом, подпись под ним
   ![подпись](cases/x/1.webp) – картинка из assets/img; несколько строк подряд – картинки в ряд, подпись берется у первой
   ?? Вопрос + строки ответа  – частые вопросы (в конце файла)
 """
@@ -207,6 +208,8 @@ class Render:
         if kind == "game":
             return game_block()
         inner = self.render(lines)
+        if kind == "review":
+            return f'<figure class="p-review"><blockquote>{inner}</blockquote><figcaption>{E(label)}</figcaption></figure>'
         if kind == "story":
             return f'<aside class="p-story"><p class="p-label">{E(label)}</p>{inner}</aside>'
         if kind == "note":
